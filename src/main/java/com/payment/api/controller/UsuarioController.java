@@ -6,11 +6,14 @@ import java.util.Map;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.payment.api.dto.request.CadastroRequest;
+import com.payment.api.dto.response.CadastroResponse;
 import com.payment.api.entity.Usuario;
 import com.payment.api.service.UsuarioService;
 
@@ -36,12 +39,17 @@ public class UsuarioController {
 
     @GetMapping("/maxsaldo")
     public ResponseEntity<Usuario> getMaxSaldo(){
-        
         return ResponseEntity.ok(usuarioService.getMaxSaldo());
     }
 
     @PostMapping
-    public ResponseEntity<Usuario> postUsuarios(@RequestBody Usuario usuario){
-        return ResponseEntity.status(HttpStatus.CREATED).body(usuarioService.save(usuario));
+    public ResponseEntity<CadastroResponse> postUsuarios(@RequestBody CadastroRequest request){
+        return ResponseEntity.status(HttpStatus.CREATED)
+        .body(usuarioService.save(request));
+    }
+
+    @GetMapping("/{id}")
+    public ResponseEntity<Usuario> getUsuarioId(@PathVariable Long id){
+        return ResponseEntity.ok().body(usuarioService.findById(id));
     }
 }

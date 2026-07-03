@@ -3,10 +3,14 @@ package com.payment.api.service;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 import org.springframework.stereotype.Service;
 
+import com.payment.api.dto.request.CadastroRequest;
+import com.payment.api.dto.response.CadastroResponse;
 import com.payment.api.entity.Usuario;
+import com.payment.api.exceptions.NotFoundException;
 import com.payment.api.repository.UsuarioRepository;
 
 @Service
@@ -23,11 +27,24 @@ public class UsuarioService {
         return usuarioRepository.getList();
     }
 
-    public Usuario save(Usuario usuario){
-        id++;
-        usuario.setId(id);
+    public Usuario findById(Long id){
+        return usuarioRepository.getById(id)
+        .orElseThrow(() -> new NotFoundException("Usuario " + id + " não encontrado."));
+    }
+
+    public CadastroResponse save(CadastroRequest request){
+        Usuario usuario = new Usuario(
+            id++,
+            request.nome(),
+            request.saldo());
+
         usuarioRepository.getList().add(usuario);
-        return usuario;
+
+        return new CadastroResponse(
+            usuario.getId(),
+            usuario.getNome(),
+            usuario.getSaldo()
+        );
     }
 
     public Map<String, Double> totalSum(){
